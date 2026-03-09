@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Japa Counter</title>
+    <style>
+        :root {
+            --primary: #FF9933;
+            --bg-overlay: rgba(0, 0, 0, 0.6);
+            /* This darkens your image so you can see the counter */
+            --card: rgba(20, 20, 20, 0.8);
+            /* Glass effect for boxes */
+            --text: #FFFFFF;
+            --success: #28a745;
+            --danger: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            /* This looks for the image file in your folder */
+            background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+                url('krishna_black.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #000;
+            /* Backup color if image doesn't load */
+
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-top: 10px;
+            z-index: 2;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 0;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            background: var(--card);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .listening .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .counter-section {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        svg {
+            position: absolute;
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 12;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 628;
+            stroke-dashoffset: 628;
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 0 8px var(--primary));
+        }
+
+        .count-display {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .count-number {
+            font-size: 5.5rem;
+            font-weight: 800;
+            line-height: 1;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .count-label {
+            font-size: 0.9rem;
+            color: #eee;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .transcript-box {
+            width: 100%;
+            max-width: 350px;
+            background: var(--card);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 2;
+        }
+
+        .transcript-header {
+            font-size: 0.7rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        #transcript {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #00FF00;
+            height: 50px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .controls {
+            width: 100%;
+            max-width: 350px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+
+        button {
+            border: none;
+            border-radius: 15px;
+            padding: 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #startBtn {
+            background: var(--success);
+        }
+
+        #stopBtn {
+            background: var(--danger);
+        }
+
+        #resetBtn {
+            grid-column: span 2;
+            background: transparent;
+            color: #ccc;
+            padding: 10px;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+
+        @media (max-height: 600px) {
+            .counter-section {
+                width: 220px;
+                height: 220px;
+            }
+
+            .count-number {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>HARE KRISHNA</h1>
+        <div id="statusPill" class="status-pill">
+            <div class="status-dot"></div>
+            <span id="statusLabel">OFFLINE</span>
+        </div>
+    </div>
+
+    <div class="counter-section">
+        <svg viewBox="0 0 240 240">
+            <circle class="ring-bg" cx="120" cy="120" r="100"></circle>
+            <circle id="progressRing" class="ring-progress" cx="120" cy="120" r="100"></circle>
+        </svg>
+        <div class="count-display">
+            <div id="countDisplay" class="count-number">0</div>
+            <div class="count-label">Mantras</div>
+        </div>
+    </div>
+
+    <div class="transcript-box">
+        <div class="transcript-header">AI Hearing:</div>
+        <div id="transcript">Tap START to begin...</div>
+    </div>
+
+    <div class="controls">
+        <button id="startBtn">START</button>
+        <button id="stopBtn">STOP</button>
+        <button id="resetBtn">RESET COUNTER</button>
+    </div>
+
+    <script>
+        let count = 0;
+        let sessionChantsDetected = 0;
+        let isListening = false;
+        let wakeLock = null;
+        const target = 108;
+
+        // Sounds to detect (Fuzzy matching)
+        const krishnaSounds = ["krishna", "krsna", "kreeshna", "kishna", "krista", "christian", "kris", "krish", "trishna"];
+        const ramSounds = ["ram", "rama", "rum", "roma", "rom", "run", "rahma", "raam", "drum"];
+
+        const countDisplay = document.getElementById('countDisplay');
+        const progressRing = document.getElementById('progressRing');
+        const transcriptDiv = document.getElementById('transcript');
+        const statusPill = document.getElementById('statusPill');
+        const statusLabel = document.getElementById('statusLabel');
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTick() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.1);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playMilestone() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.5);
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            transcriptDiv.innerText = "Browser not supported. Use Chrome.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+
+            recognition.onresult = (event) => {
+                let currentTranscript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    currentTranscript += event.results[i][0].transcript.toLowerCase() + " ";
+                }
+                transcriptDiv.innerText = currentTranscript;
+                transcriptDiv.scrollTop = transcriptDiv.scrollHeight;
+
+                let words = currentTranscript.split(/\s+/);
+                let kPoints = 0;
+                let rPoints = 0;
+
+                words.forEach(word => {
+                    if (krishnaSounds.some(s => word.includes(s))) kPoints++;
+                    if (ramSounds.some(s => word.includes(s))) rPoints++;
+                });
+
+                // Logic: 3 Krishna and 3 Ram = 1 Mantra
+                let totalFullMantras = Math.min(Math.floor(kPoints / 3), Math.floor(rPoints / 3));
+
+                if (totalFullMantras > sessionChantsDetected) {
+                    let diff = totalFullMantras - sessionChantsDetected;
+                    sessionChantsDetected = totalFullMantras;
+                    count += diff;
+                    updateUI();
+
+                    if (count % 108 === 0 && count !== 0) {
+                        playMilestone();
+                    } else {
+                        playTick();
+                    }
+                }
+            };
+
+            recognition.onstart = () => {
+                isListening = true;
+                statusPill.classList.add('listening');
+                statusLabel.innerText = "LISTENING";
+            };
+
+            recognition.onend = () => { if (isListening) recognition.start(); };
+
+            document.getElementById('startBtn').onclick = async () => {
+                if (!isListening) {
+                    sessionChantsDetected = 0;
+                    recognition.start();
+                    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { }
+                }
+            };
+
+            document.getElementById('stopBtn').onclick = () => {
+                isListening = false;
+                recognition.stop();
+                statusPill.classList.remove('listening');
+                statusLabel.innerText = "OFFLINE";
+                if (wakeLock) { wakeLock.release(); wakeLock = null; }
+            };
+
+            document.getElementById('resetBtn').onclick = () => {
+                if (confirm("Reset counter?")) {
+                    count = 0;
+                    sessionChantsDetected = 0;
+                    updateUI();
+                }
+            };
+        }
+
+        function updateUI() {
+            countDisplay.innerText = count;
+            let progress = (count % target) / target;
+            if (count > 0 && count % target === 0) progress = 1.0;
+            const offset = 628 - (progress * 628);
+            progressRing.style.strokeDashoffset = offset;
+        }
+    </script>
+</body>
+
+</html>
